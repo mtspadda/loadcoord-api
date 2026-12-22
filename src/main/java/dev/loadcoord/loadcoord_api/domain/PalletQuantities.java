@@ -6,18 +6,6 @@ public record PalletQuantities(int uk, int eur, int ukStacked, int eurStacked) {
         if (uk < 0 || eur < 0 || ukStacked < 0 || eurStacked < 0) {
             throw new IllegalArgumentException("Pallet quantities cannot be negative");
         }
-
-        if (ukStacked > uk / 2) {
-            throw new IllegalArgumentException(
-                    "at most half of the UK pallets can be stacked"
-            );
-        }
-
-        if (eurStacked > uk / 2) {
-            throw new IllegalArgumentException(
-                    "at most half of the EUR pallets can be stacked"
-            );
-        }
     }
 
         public static PalletQuantities of(int uk, int eur){
