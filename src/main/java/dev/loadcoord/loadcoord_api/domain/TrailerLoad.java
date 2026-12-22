@@ -6,8 +6,8 @@ import java.util.*;
 /**
  * What is on a trailer and how many rows it takes.
  *
- * <p>Rows are counted per site: items from the same site share rows,
- * items from different sites do not, because each stop loads its own block.
+ * <p>Rows are counted for the whole trailer: pallets from different sites can share a row
+ * (e.g. the last row of site A completed with pallets from site B).
  * Immutable: adding items returns a new load.
  */
 public final class TrailerLoad {
@@ -48,18 +48,25 @@ public final class TrailerLoad {
         return !withAdded(newItems).isOverCapacity();
     }
 
-    public SortedMap<SiteId, Integer> rowsBySite() {
-        var floorBySite = new TreeMap<SiteId, FloorPostions>();
-        for (LoadItem item : items) {
-            floorBySite.merge(item.site(), item.quantities().floorPostions(), FloorPostions::plus);
+    public SortedMap<SiteId, FloorPostions> rowsBySite() {
+        var bySite = new TreeMap<SiteId, FloorPostions>();
+        for (LoadItem item: items){
+            bySite.merge(item.site(),
+                    item.quantities().floorPostions(),
+                    FloorPostions::plus);
         }
-        var rows = new TreeMap<SiteId, Integer>();
-        floorBySite.forEach((site, floor) -> rows.put(site, floor.rows()));
-        return rows;
+
+        return bySite;
+    }
+
+    public FloorPostions totalFloorPositions(){
+        return items.stream()
+                .map(item -> item.quantities().floorPostions())
+                .reduce(FloorPostions.EMPTY, FloorPostions::plus);
     }
 
     public int rowsUsed() {
-        return rowsBySite().values().stream().mapToInt(Integer::intValue).sum();
+        return totalFloorPositions().rows();
     }
 
     public int freeRows(){
@@ -70,7 +77,7 @@ public final class TrailerLoad {
         return freeRows() < 0;
     }
 
-    public int rowCapacity(){
+    //public int rowCapacity(){
         return rowCapacity;
     }
 
