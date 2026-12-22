@@ -17,15 +17,15 @@ public final class TrailerLoad {
     private final int rowCapacity;
     private final List<LoadItem> items;
 
-    private TrailerLoad(int rowCapacity, List<LoadItem> items){
-        if (rowCapacity <= 0){
-            throw new IllegalArgumentException("Row capacity must be positive:" + rowCapacity);
+    private TrailerLoad(int rowCapacity, List<LoadItem> items) {
+        if (rowCapacity <= 0) {
+            throw new IllegalArgumentException("Row capacity must be positive: " + rowCapacity);
         }
         this.rowCapacity = rowCapacity;
         this.items = List.copyOf(items);
     }
 
-    public static TrailerLoad empty(int rowCapacity){
+    public static TrailerLoad empty(int rowCapacity) {
         return new TrailerLoad(rowCapacity, List.of());
     }
 
@@ -77,7 +77,7 @@ public final class TrailerLoad {
         return freeRows() < 0;
     }
 
-    //public int rowCapacity(){
+    public int rowCapacity(){
         return rowCapacity;
     }
 
