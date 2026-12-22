@@ -1,5 +1,10 @@
 package dev.loadcoord.loadcoord_api.domain;
 
+
+/**
+ * @param ukStacked  UK pallets placed on top of another UK pallet (each one creates a double-stacked slot)
+ * @param eurStacked EUR pallets placed on top of another EUR pallet
+ */
 public record PalletQuantities(int uk, int eur, int ukStacked, int eurStacked) {
 
     public PalletQuantities {
