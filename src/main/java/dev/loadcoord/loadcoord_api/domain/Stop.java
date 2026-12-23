@@ -43,6 +43,12 @@ public final class Stop {
         }
      }
 
+    void startLoading(Instant at) {
+        requireStatus(StopStatus.ARRIVED);
+        status = StopStatus.LOADING;
+        loadingStartedAt = at;
+    }
+
     public SiteId site() { return site; }
     public StopStatus status() { return status; }
     public Optional<Instant> arrivedAt() { return Optional.ofNullable(arrivedAt); }
