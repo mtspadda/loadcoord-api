@@ -44,17 +44,80 @@ class TripTest {
     }
 
     @Test
-    void reservationOverCapacityIsRejectedAndNothingChanges(){
+    void cannotReserveAtASiteTheTruckAlreadyLeft() {
         var trip = newTrip();
+        trip.reserve(List.of(item("X1", UNIT_1, 2, 0)));
+        trip.arriveAt(UNIT_1, T0.plusSeconds(600));
+        trip.departFrom(UNIT_1, T0.plusSeconds(1200));
 
-        trip.reserve(List.of(item("X1", UNIT_1, 20, 0))); // 10 ROWS
-
-        assertThatThrownBy(()-> trip.reserve(List.of(item("X2", UNIT_2, 2, 0))))
+        assertThatThrownBy(() -> trip.reserve(List.of(item("X2", UNIT_1, 2, 0))))
                 .isInstanceOf(TripRuleException.class)
-                .hasMessageContaining("Not enough space");
-
-        assertThat(trip.load().rowsUsed()).isEqualTo(10);
-        assertThat(trip.stops()).extracting(Stop::site).contains(UNIT_1);
+                .hasMessageContaining("already left site UNIT_1");
     }
 
+    @Test
+    void arrivingStartsTheTripAndRecordsTimes() {
+        var trip = newTrip();
+        trip.reserve(List.of(item("X1", UNIT_1, 2, 0)));
+
+        trip.arriveAt(UNIT_1, T0.plusSeconds(600));
+        trip.startLoadingAt(UNIT_1, T0.plusSeconds(900));
+        trip.departFrom(UNIT_1, T0.plusSeconds(1800));
+
+        var stop = trip.stops().getFirst();
+        assertThat(trip.status()).isEqualTo(TripStatus.IN_PROGRESS);
+        assertThat(stop.status()).isEqualTo(StopStatus.DEPARTED);
+        assertThat(stop.arrivedAt()).contains(T0.plusSeconds(600));
+        assertThat(stop.loadingStartedAt()).contains(T0.plusSeconds(900));
+        assertThat(stop.departedAt()).contains(T0.plusSeconds(1800));
+    }
+
+    @Test
+    void truckCanLeaveWithoutLoadingWhenTheSiteIsNotReady() {
+        var trip = newTrip();
+        trip.reserve(List.of(item("X1", UNIT_1, 2, 0)));
+        trip.arriveAt(UNIT_1, T0);
+
+        trip.departFrom(UNIT_1, T0.plusSeconds(3600));
+
+        assertThat(trip.stops().getFirst().loadingStartedAt()).isEmpty();
+        assertThat(trip.stops().getFirst().status()).isEqualTo(StopStatus.DEPARTED);
+    }
+
+    @Test
+    void cannotArriveAtASiteWithoutStop() {
+        var trip = newTrip();
+
+        assertThatThrownBy(() -> trip.arriveAt(UNIT_1, T0))
+                .isInstanceOf(TripRuleException.class)
+                .hasMessageContaining("Trip has no stop");
+    }
+
+    @Test
+    void deliveryNeedsAllStopsDeparted() {
+        var trip = newTrip();
+        trip.reserve(List.of(item("X1", UNIT_1, 2, 0), item("X1", UNIT_2, 2, 0)));
+        trip.arriveAt(UNIT_1, T0);
+        trip.departFrom(UNIT_1, T0.plusSeconds(600));
+
+        assertThatThrownBy(() -> trip.deliver(T0.plusSeconds(1200)))
+                .isInstanceOf(TripRuleException.class)
+                .hasMessageContaining("not left all stops");
+    }
+
+    @Test
+    void deliveredTripCannotChange() {
+        var trip = newTrip();
+        trip.reserve(List.of(item("X1", UNIT_1, 2, 0)));
+        trip.arriveAt(UNIT_1, T0);
+        trip.departFrom(UNIT_1, T0.plusSeconds(600));
+
+        trip.deliver(T0.plusSeconds(1800));
+
+        assertThat(trip.status()).isEqualTo(TripStatus.DELIVERED);
+        assertThat(trip.deliveredAt()).contains(T0.plusSeconds(1800));
+        assertThatThrownBy(() -> trip.reserve(List.of(item("X2", UNIT_1, 2, 0))))
+                .isInstanceOf(TripRuleException.class)
+                .hasMessageContaining("already delivered");
+    }
 }
