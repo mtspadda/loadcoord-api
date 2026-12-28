@@ -121,4 +121,19 @@ class TripTest {
                 .isInstanceOf(TripRuleException.class)
                 .hasMessageContaining("already delivered");
     }
+
+    @Test
+    void restoreRebuildsStopsAndLoad() {
+        var stops = List.of(
+                new StopState(UNIT_1, StopStatus.DEPARTED, T0, T0.plusSeconds(60), T0.plusSeconds(600)),
+                new StopState(UNIT_2, StopStatus.PLANNED, null, null, null));
+        var items = List.of(item("X1", UNIT_1, 2, 0), item("X1", UNIT_2, 0, 3));
+
+        var trip = Trip.restore(TripId.newId(), Truck.standard("AB12 CDE"), T0,
+                TripStatus.IN_PROGRESS, null, stops, items);
+
+        assertThat(trip.stops()).extracting(Stop::site).containsExactly(UNIT_1, UNIT_2);
+        assertThat(trip.stops().getFirst().departedAt()).contains(T0.plusSeconds(600));
+        assertThat(trip.load().rowsUsed()).isEqualTo(2);
+    }
 }

@@ -95,20 +95,18 @@ public final class Trip {
         });
     }
 
-    public static Trip restore(TripId id,
-                               Truck truck,
-                               Instant releasedAt,
-                               TripStatus status,
-                               Instant deliveredAt,
-                               List<StopState> stops,
-                               List<LoadItem> items){
-
+    /**
+     * Rebuilds a trip that already exists (e.g. loaded from the database).
+     * Does not apply business rules: only for persistence adapters.
+     */
+    public static Trip restore(TripId id, Truck truck, Instant releasedAt, TripStatus status,
+                               Instant deliveredAt, List<StopState> stops, List<LoadItem> items) {
         var trip = new Trip(id, truck, releasedAt);
         trip.status = status;
         trip.deliveredAt = deliveredAt;
         trip.load = TrailerLoad.empty(truck.rowCapacity()).withAdded(items);
-        
-
+        stops.forEach(state -> trip.stops.add(Stop.restore(state)));   // ← this line
+        return trip;
     }
 
     public TripId id() { return id; }

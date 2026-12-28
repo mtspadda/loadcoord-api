@@ -4,7 +4,7 @@ import java.time.Instant;
 
 public record StopState(SiteId site,
                         StopStatus status,
-                        Instant arriveAt,
+                        Instant arrivedAt,
                         Instant loadingStartedAt,
                         Instant departedAt) {
 }

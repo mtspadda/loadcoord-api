@@ -49,10 +49,10 @@ public final class Stop {
         loadingStartedAt = at;
     }
 
-    static Stop restore(StopState state){
+    static Stop restore(StopState state) {
         var stop = new Stop(state.site());
         stop.status = state.status();
-        stop.arrivedAt = state.arriveAt();
+        stop.arrivedAt = state.arrivedAt();
         stop.loadingStartedAt = state.loadingStartedAt();
         stop.departedAt = state.departedAt();
         return stop;
