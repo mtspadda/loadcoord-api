@@ -1,4 +1,4 @@
-package dev.loadcoord.loadcoord_api.domain;
+package dev.loadcoord.loadplanning.domain;
 
 
 /**

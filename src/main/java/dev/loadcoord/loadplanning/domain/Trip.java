@@ -1,4 +1,4 @@
-package dev.loadcoord.loadcoord_api.domain;
+package dev.loadcoord.loadplanning.domain;
 
 
 import java.time.Instant;
@@ -93,6 +93,22 @@ public final class Trip {
                 stops.add(new Stop(item.site()));
             }
         });
+    }
+
+    public static Trip restore(TripId id,
+                               Truck truck,
+                               Instant releasedAt,
+                               TripStatus status,
+                               Instant deliveredAt,
+                               List<StopState> stops,
+                               List<LoadItem> items){
+
+        var trip = new Trip(id, truck, releasedAt);
+        trip.status = status;
+        trip.deliveredAt = deliveredAt;
+        trip.load = TrailerLoad.empty(truck.rowCapacity()).withAdded(items);
+        
+
     }
 
     public TripId id() { return id; }

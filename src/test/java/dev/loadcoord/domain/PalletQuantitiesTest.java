@@ -1,5 +1,7 @@
-package dev.loadcoord.loadcoord_api.domain;
+package dev.loadcoord.domain;
 
+import dev.loadcoord.loadplanning.domain.FloorPostions;
+import dev.loadcoord.loadplanning.domain.PalletQuantities;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;

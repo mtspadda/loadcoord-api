@@ -1,4 +1,4 @@
-package dev.loadcoord.loadcoord_api.domain;
+package dev.loadcoord.loadplanning.domain;
 
 import java.time.Instant;
 import java.util.Arrays;
@@ -47,6 +47,15 @@ public final class Stop {
         requireStatus(StopStatus.ARRIVED);
         status = StopStatus.LOADING;
         loadingStartedAt = at;
+    }
+
+    static Stop restore(StopState state){
+        var stop = new Stop(state.site());
+        stop.status = state.status();
+        stop.arrivedAt = state.arriveAt();
+        stop.loadingStartedAt = state.loadingStartedAt();
+        stop.departedAt = state.departedAt();
+        return stop;
     }
 
     public SiteId site() { return site; }

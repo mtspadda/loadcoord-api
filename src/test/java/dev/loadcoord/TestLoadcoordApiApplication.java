@@ -1,4 +1,4 @@
-package dev.loadcoord.loadcoord_api;
+package dev.loadcoord;
 
 import org.springframework.boot.SpringApplication;
 

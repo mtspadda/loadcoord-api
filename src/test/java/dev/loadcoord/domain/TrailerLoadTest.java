@@ -1,5 +1,6 @@
-package dev.loadcoord.loadcoord_api.domain;
+package dev.loadcoord.domain;
 
+import dev.loadcoord.loadplanning.domain.*;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
