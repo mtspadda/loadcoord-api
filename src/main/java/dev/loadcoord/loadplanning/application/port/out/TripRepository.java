@@ -1,4 +1,4 @@
-package dev.loadcoord.loadplanning.aplication.port.out;
+package dev.loadcoord.loadplanning.application.port.out;
 
 import dev.loadcoord.loadplanning.domain.Trip;
 import dev.loadcoord.loadplanning.domain.TripId;

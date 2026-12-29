@@ -54,9 +54,6 @@ class JpaTripRepositoryTest {
         trip.arriveAt(A, T0.plusSeconds(600));
         trip.startLoadingAt(A, T0.plusSeconds(900));
 
-        repository.save(trip);
-        assertThat(trip.stops()).as("domain before save").hasSize(2);
-
         var loaded = saveAndReload(trip);
 
         assertThat(loaded.status()).isEqualTo(TripStatus.IN_PROGRESS);

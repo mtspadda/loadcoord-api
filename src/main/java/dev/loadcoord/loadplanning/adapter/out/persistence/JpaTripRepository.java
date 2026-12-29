@@ -1,6 +1,6 @@
 package dev.loadcoord.loadplanning.adapter.out.persistence;
 
-import dev.loadcoord.loadplanning.aplication.port.out.TripRepository;
+import dev.loadcoord.loadplanning.application.port.out.TripRepository;
 import dev.loadcoord.loadplanning.domain.Trip;
 import dev.loadcoord.loadplanning.domain.TripId;
 import org.springframework.transaction.annotation.Transactional;
