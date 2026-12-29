@@ -34,6 +34,14 @@ public class TripService {
     }
 
     @Transactional
+    public void deliver(TripId id) {
+        var trip = load(id);
+        trip.deliver(clock.instant());
+        tripRepository.save(trip);
+    }
+
+
+    @Transactional
     public void arrive(TripId id, SiteId site){
         var trip = load(id);
         trip.arriveAt(site, clock.instant());
