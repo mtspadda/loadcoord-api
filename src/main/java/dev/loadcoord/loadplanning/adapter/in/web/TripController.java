@@ -29,40 +29,40 @@ public class TripController {
     }
 
     @GetMapping("/{tripId}")
-    TripResponse get(@PathVariable UUID tripId) {
+    TripResponse get(@PathVariable("tripId") UUID tripId) {
         return current(new TripId(tripId));
     }
 
     @PostMapping("/{tripId}/reservations")
-    TripResponse reserve(@PathVariable UUID tripId, @Valid @RequestBody ReserveRequest request) {
+    TripResponse reserve(@PathVariable("tripId") UUID tripId, @Valid @RequestBody ReserveRequest request) {
         var id = new TripId(tripId);
         service.reserve(id, request.toLoadItems());
         return current(id);
     }
 
     @PostMapping("/{tripId}/stops/{siteId}/arrival")
-    TripResponse arrive(@PathVariable UUID tripId, @PathVariable String siteId) {
+    TripResponse arrive(@PathVariable("tripId") UUID tripId, @PathVariable("siteId") String siteId)  {
         var id = new TripId(tripId);
         service.arrive(id, SiteId.of(siteId));
         return current(id);
     }
 
     @PostMapping("/{tripId}/stops/{siteId}/loading")
-    TripResponse startLoading(@PathVariable UUID tripId, @PathVariable String siteId) {
+    TripResponse startLoading(@PathVariable("tripId") UUID tripId, @PathVariable("siteId") String siteId)  {
         var id = new TripId(tripId);
         service.startLoading(id, SiteId.of(siteId));
         return current(id);
     }
 
     @PostMapping("/{tripId}/stops/{siteId}/departure")
-    TripResponse depart(@PathVariable UUID tripId, @PathVariable String siteId) {
+    TripResponse depart(@PathVariable("tripId") UUID tripId, @PathVariable("siteId") String siteId) {
         var id = new TripId(tripId);
         service.depart(id, SiteId.of(siteId));
         return current(id);
     }
 
     @PostMapping("/{tripId}/delivery")
-    TripResponse deliver(@PathVariable UUID tripId) {
+    TripResponse deliver(@PathVariable("tripId") UUID tripId) {
         var id = new TripId(tripId);
         service.deliver(id);
         return current(id);

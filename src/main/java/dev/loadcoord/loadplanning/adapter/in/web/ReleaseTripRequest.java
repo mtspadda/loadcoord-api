@@ -7,13 +7,11 @@ import jakarta.validation.constraints.Positive;
 
 record ReleaseTripRequest(
         @NotBlank String truckPlate,
-        boolean rushOnly,
-        @Positive Integer rowCapacity
-) {
+        Boolean rushOnly,                 // optional, default false
+        @Positive Integer rowCapacity) {  // optional, default 11
 
     Truck toTruck() {
         int capacity = rowCapacity == null ? TrailerLoad.DEFAULT_ROW_CAPACITY : rowCapacity;
-        return new Truck(truckPlate, rushOnly, capacity);
+        return new Truck(truckPlate, Boolean.TRUE.equals(rushOnly), capacity);
     }
-
 }
